@@ -37,5 +37,5 @@ export function governor({gl,touch,timer,apply}){
    // slow only when the machine is really at work: a browser held at 30 by a power saver is left alone
    const idle=g!==null&&g+w<f*.55,slow=f>21.5&&!idle,free=g!==null?g<9.5&&w<9&&f<34:f<17.4;
    if(slow){good=0;if(++bad<2)return;if(raised<8){top=Math.max(.6,scale-.1)}const byCpu=g!==null&&w>g*1.5&&w>14,fl=PRO[LEVELS[lv]].floor;
-    if(scale>fl+.01&&!byCpu){scale=Math.max(fl,Math.round((scale-(f>34?.2:.1))*20)/20);go()}else if(sel==='auto'&&lv>0){failed[lv]=1;level(lv-1)}else bad=0}
+    if(f>40&&sel==='auto'&&lv>0){failed[lv]=1;level(lv-1)}else if(scale>fl+.01&&!byCpu){scale=Math.max(fl,Math.round((scale-(f>34?.2:.1))*20)/20);go()}else if(sel==='auto'&&lv>0){failed[lv]=1;level(lv-1)}else bad=0}
    else{bad=0;if(!free){good=0;return}if(++good<6)return;good=0;if(scale<top-.01){const s=Math.min(top,scale+.1);if(g===null||g*(s/scale)**2<12){scale=Math.round(s*20)/20;raised=0;go()}}else if(sel==='auto'&&scale>=.99&&!failed[lv+1]&&lv<3&&!touch&&(lv<2?g===null||g<7:g!==null&&g<4.2&&w<6)){raised=0;level(lv+1)}}}}}
