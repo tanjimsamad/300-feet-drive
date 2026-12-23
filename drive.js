@@ -111,7 +111,7 @@ export function physics({A,GR,scene,lite}){
 
 // --- racing: three rivals who pass the traffic, a countdown, places and times
 export function racing({A,P,lite}){const L=A.road.lines[0],ln=A.TR.find(l=>l.hz&&l.p.length===L.p.length&&Math.abs(l.p[0][0]-L.p[0][0])<1)||A.TR[0],h=P.h,cars=[],col=[['Rafi',[0x4b1f7a,0xf0ede4,0xe0b020,'12','RAFI']],['Nabil',[0xe0a800,0x15171a,0x15171a,'27','NABIL']],['Tuhin',[0xd9dce0,0x1f56b0,0xc22a1e,'8','TUHIN']]];
- const mk=(n,c)=>{const o={ln,lane:[],race:n,d:0,o:0,o0:undefined,v:0,v0:60,k:'sedan',c:new T.Color(1,1,1),x:0,z:0,y:0,a:0,i:0,p:0,dx:0,dz:1,b:null,hl:2.66,hw:.98,m:800,on:false};const g=P.FM.make(...c);g.visible=false;A.G.add(g);o.g=g;o.wh=g.userData.w;o.hide=true;return o};
+ const mk=(n,c)=>{const o={ln,lane:[],race:n,d:0,o:0,o0:undefined,v:0,v0:60,k:'sedan',c:new T.Color(1,1,1),x:0,z:0,y:0,a:0,i:0,p:0,dx:0,dz:1,b:null,hl:2.66,hw:.98,m:800,on:false};const g=P.FM.make(...c);g.visible=false;A.G.add(g);o.g=g;o.wh=g.userData.w;o.hide=true;return o};for(const[n,c]of col)cars.push(mk(n,c));
  const st={full:[],on:false,t:0,cd:0,done:null,mode:null,d0:0,d1:0,pos:1};let dt_=0;
  const MODES={full:{n:'Kuril to Kanchan Bridge',a:70,b:A.road.KB+500}};
  const cur=[];for(let d=0;d<L.L;d+=10){const a=L.at(d-16),b=L.at(d+16);let e=b.a-a.a;e=Math.abs(Math.atan2(Math.sin(e),Math.cos(e)));cur.push(e/32)}const bend=(d,v)=>{let m=99;for(let k=0;k<26;k++){const c=cur[Math.floor(d/10)+k]||0;if(c>.002)m=Math.min(m,Math.sqrt(30/c+2*22*Math.max(0,k*10-6)))}return m};
