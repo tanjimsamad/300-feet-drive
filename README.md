@@ -10,6 +10,16 @@ Play: https://tanjimsamad.github.io/300-feet-drive/
 
 **Controls:** W A S D or arrow keys to drive, mouse to look, Space for the handbrake, C for the camera, R to go back to the road, E to get in or out, M for the menu. On a phone, use the buttons on the screen.
 
+## Graphics
+
+The menu has Low, Medium, High, Ultra and Auto. Auto starts from what the device looks capable of, then follows the measured frame time: it adjusts the drawing resolution in small steps first and changes the level only when that is not enough. The choice is remembered. `?graphics=low` (or medium, high, ultra, auto) in the address sets it from outside.
+
+Add `?debug` to the address, or press F3, for frame rate, script and graphics time, draw calls and memory.
+
+It needs a browser with WebGL 2 and hardware acceleration. On a laptop with two graphics cards, the browser may be running on the slower one: in Windows, Settings, System, Display, Graphics, set the browser to High performance.
+
+`perf.js` holds the levels, the automatic choice and view culling; `debug.js` is the read-out and is only loaded when asked for.
+
 ## Credits
 
 Streets, building outlines, water and place names: © OpenStreetMap contributors, Open Database License. Building heights, colours and trees are estimates, and traffic is simulated.
