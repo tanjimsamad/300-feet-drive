@@ -3,13 +3,13 @@ import * as T from 'three';
 import{G_}from'./city.js';
 import{formula}from'./formula.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,G=9.81;
-import{rides}from'./rides.js';
+import{rides}from'./rides.js';import{doors,DOOR,doorMats}from'./doors.js';
 export function physics({A,GR,scene,lite}){
  const FM=formula(A.ENV),F1=FM.make(0x0b4a33,0xb3161c,0xf2efe6,'71','TANJIM');F1.visible=false;scene.add(F1);
  // two cars: the road car and the open-wheel racer, which is lighter and pressed to the road by its wings
  const SPEC={road:{g:A.hero,M:1400,IY:1500,HG:.42,LF:A.hero.userData.w[0].position.z,LR:-A.hero.userData.w[2].position.z,TR:.975,R:.384,K:34000,Dm:3300,GEAR:[3.4,2.25,1.62,1.24,1.0,.82].map(v=>v*3.5),UP:6900,DN:3900,IDLE:850,TQ:r=>r<4500?360+260*r/4500:r<6600?620-60*(r-4500)/2100:Math.max(0,560-1.2*(r-6600)),MU:1.5,CL:1.3,CD:.46,BF:3600,BR:2300,YA:6.5,AR:15000,hl:2.25,hw:.98,sp:.17},
   f1:{g:F1,M:800,IY:900,HG:.24,LF:1.75,LR:1.75,TR:.79,R:.36,K:95000,Dm:5400,GEAR:[13.5,10.6,8.8,7.6,6.7,6.0,5.4,4.9],UP:11600,DN:8000,IDLE:3500,TQ:r=>r<8000?330+230*r/8000:r<12000?570:Math.max(0,570-1.3*(r-12000)),MU:1.9,CL:3.4,CD:.92,BF:4300,BR:3000,YA:10,AR:30000,hl:2.66,hw:.98,sp:.10}};
- const RD_=rides({mk:A.mk,DIM:A.DIM});SPEC.road.dz=.1;SPEC.f1.dz=-.1;SPEC.f1.ht=1;SPEC.road.ht=1.25;let kind='road',V,H,W,M,IY,HG,LF,LR,TR,R,K,Dm,SAG,GEAR,wheel;const load_=k=>{kind=k;V=SPEC[k];({M,IY,HG,LF,LR,TR,R,K,Dm,GEAR}=V);H=V.g;W=H.userData.w;SAG=M*G/4/K;wheel=[[TR,LF],[-TR,LF],[TR,-LR],[-TR,-LR]]};load_('road');
+ const RD_=rides({mk:A.mk,DIM:A.DIM});const DR=doors({DIM:A.DIM});A.ENV.push(...doorMats);SPEC.road.dz=.1;SPEC.f1.dz=-.1;SPEC.f1.ht=1;SPEC.road.ht=1.25;let kind='road',V,H,W,M,IY,HG,LF,LR,TR,R,K,Dm,SAG,GEAR,wheel;const load_=k=>{kind=k;V=SPEC[k];({M,IY,HG,LF,LR,TR,R,K,Dm,GEAR}=V);H=V.g;W=H.userData.w;SAG=M*G/4/K;wheel=[[TR,LF],[-TR,LF],[TR,-LR],[-TR,-LR]]};load_('road');
  const h={self:'hero',kind:'hero',x:0,z:0,y:0,a:0,vx:0,vz:0,w:0,m:1400,I:1500,hl:2.25,hw:.98,vy:0,p:0,vp:0,r:0,vr:0,om:[0,0,0,0],sp:[0,0,0,0],st:0,g:1,rpm:900,c:[SAG,SAG,SAG,SAG],slip:0,thr:0,brk:0,sh:0,spd:0,hit:0,ax:0,al:0,up:0};
  const gnd=(x,z,y)=>{const e=GR.hAt(x,z);return e>0?e:A.road.height(x,z,y)};
  const hash=A.hash,tmp=[];
@@ -99,15 +99,15 @@ export function physics({A,GR,scene,lite}){
  let acc=0;const DT=1/240;const bodies=()=>[...A.near_().filter(c=>Math.hypot(c.x-h.x,c.z-h.z)<46||c.b),...parked,...yard];
  // cars the player has driven and left: they stay where they are, solid, until he is far off and has left several more
  const yard=[],stand=()=>{for(const p of yard){p.g.position.set(p.x,p.y,p.z);p.g.rotation.set(0,p.a,0);p.g.children[0].rotation.set(-(p.pt||0),0,p.rl||0)}};
- const body=()=>({x:h.x,z:h.z,y:h.y,a:h.a,hl:h.hl,hw:h.hw,ht:V.ht,dz:V.dz,v:h.spd,me:1});
+ const body=()=>({k:kind,g:V.g,x:h.x,z:h.z,y:h.y,a:h.a,hl:h.hl,hw:h.hw,ht:V.ht,dz:V.dz,v:h.spd,me:1});
  const item=(k,g,q)=>{const S=SPEC[k],hl=S?S.hl:A.DIM[k][0],hw=S?S.hw:A.DIM[k][1],m=S?S.cm||S.M:A.DIM[k][2];return{k,g,x:q.x,y:q.y,z:q.z,a:q.a,hl,hw,m,I:m*(hl*hl+hw*hw)/3,vx:0,vz:0,w:0,b:1,kind:'parked',ht:S&&S.ht,dz:S&&S.dz}};
  // a car out of the traffic becomes one of his: same model, same colour, same place
  const adopt=c=>{if(c.me||yard.includes(c))return c;const g=RD_.make(c.k,c.c);scene.add(g);SPEC[c.k]=RD_.spec(c.k,g,SPEC.road);const q=item(c.k,g,c);yard.push(q);if(c.town)A.TW.kill(c);else{c.b=null;c.air=c.tip=0;c.rl=c.pt=c.h=0;c.d=(c.d+900)%c.ln.L;c.yo=0;A.relane(c);A.place(c)}stand();return q};
  const board=q=>{if(q.me)return;const i=yard.indexOf(q);if(i<0)return;yard.splice(i,1);yard.push(item(kind,V.g,h));setCar(q.k,q.g);place(q.x,q.z,q.a,q.y);stand();while(yard.length>5){const j=yard.findIndex(p=>Math.hypot(p.x-h.x,p.z-h.z)>70);if(j<0)break;gone(yard.splice(j,1)[0])}};
- const gone=p=>{p.g.visible=false;if(p.g!==SPEC.road.g&&p.g!==F1)scene.remove(p.g)},tidy=()=>{for(const p of yard)gone(p);yard.length=0};
+ const gone=p=>{DR.still(p.g);p.g.visible=false;if(p.g!==SPEC.road.g&&p.g!==F1)scene.remove(p.g)},tidy=()=>{for(const p of yard)gone(p);yard.length=0};
  function step(dt,u){acc=Math.min(acc+dt,.1);bang=0;const L=bodies();let n=0;while(acc>=DT){acc-=DT;sub(DT,u);if(++n%2===0){walls(h);const act=L.filter(c=>c.b);for(const c of act)if(c.kind!=='parked'||Math.abs(c.vx)+Math.abs(c.vz)+Math.abs(c.w)>.001)free(c,DT*2);for(const c of L)pair(h,c);for(const c of L)if(c.race&&!c.b)for(const d of L)if(!d.race&&!d.b)pair(c,d);for(const c of act){if(c.kind==='parked'&&Math.abs(c.vx)+Math.abs(c.vz)<.05)continue;walls(c);for(const d of L)if(d!==c&&(!d.b||d.d<c.d||d.kind!==c.kind||d.d===c.d&&d.x<c.x))pair(c,d)}}}
   for(const c of L)if(c.b&&c.kind!=='parked')back(c,dt,h);for(const p of parked){p.g.position.set(p.x,p.y-G_.lev.value,p.z);p.g.rotation.set(p.pt||0,p.a,p.rl||0,'YXZ')}
-  stand();h.rough=0;stepC(dt);stepL(dt);topple(dt);fx(dt);h.bang=bang;if(!isFinite(h.x+h.z+h.y+h.a+h.vx)){reset()}pose()}
+  stand();DR.step(dt);h.rough=0;stepC(dt);stepL(dt);topple(dt);fx(dt);h.bang=bang;if(!isFinite(h.x+h.z+h.y+h.a+h.vx)){reset()}pose()}
  const pose=()=>{H.position.set(h.x,h.y,h.z);{const s=H.userData.sh||H.children[1];if(s)s.position.y=(h.fg[0]+h.fg[1]+h.fg[2]+h.fg[3])/4-h.y+.035;}H.rotation.set(0,h.a,0);const b=H.children[0];b.rotation.set(-h.p,0,h.r);W.forEach((w,i)=>{const o=w.userData.b;const[lx,lz]=wheel[i],f1=kind==='f1';w.position.set(o.x,o.y+cl(h.fg[i]-h.y-(f1?0:h.p*lz+h.r*lx),-.13,.13),o.z);w.rotation.set(h.sp[i],i<2?h.st:0,0,'YXZ')});V.g.userData.M.tail.emissiveIntensity=h.brk>.05||h.g===0?7:.35+G_.nt.value*2.5};
  function place(x,z,a,y){const g=y??gnd(x,z,.4);Object.assign(h,{x,z,a,y:g,fg:[g,g,g,g],vx:0,vz:0,vy:0,w:0,p:0,vp:0,r:0,vr:0,st:0,g:1,rpm:900,om:[0,0,0,0],c:[SAG,SAG,SAG,SAG]});for(let i=0;i<4;i++)lastS[i]=null;acc=0;pose()}
  function reset(){let m=1e9,b=null;for(const c of A.lanes){const d=Math.hypot(c[0]-h.x,c[1]-h.z);if(d<m){m=d;b=c}}if(b){const q=b[3].hz?A.road.height(b[0],b[1],-9):0;place(b[0],b[1],b[2],q)}}
@@ -115,10 +115,10 @@ export function physics({A,GR,scene,lite}){
  const clearAt=(x,z,r=14)=>{for(const c of[...A.cars])if(!c.race&&Math.hypot(c.x-x,c.z-z)<r){if(c.town){A.TW.kill(c);continue}c.b=null;c.d=(c.d+90)%c.ln.L;c.yo=0;A.relane(c);A.place(c)}};
  const setCar=(k,g)=>{if(k===kind&&(!g||g===V.g))return;if(g&&RD_.has(k))SPEC[k]=RD_.spec(k,g,SPEC.road);const was=V.g,left=yard.some(p=>p.g===was);if(!left)was.visible=false;if(!left&&was!==SPEC.road.g&&was!==F1)scene.remove(was);load_(k);V.g.visible=true;Object.assign(h,{m:V.cm||M,I:V.cm?V.cm*(V.hl*V.hl+V.hw*V.hw)/3:IY,hl:V.hl,hw:V.hw});place(h.x,h.z,h.a,h.y)};
  // on foot the loose things still move
- const idle=(dt,who)=>{const L=bodies();for(const c of L)if(c.b&&(c.kind!=='parked')){free(c,dt);walls(c);back(c,dt,h)}stand();stepL(dt,who);topple(dt);fx(dt)};
+ const idle=(dt,who)=>{const L=bodies();for(const c of L)if(c.b&&(c.kind!=='parked')){free(c,dt);walls(c);back(c,dt,h)}stand();DR.step(dt);stepL(dt,who);topple(dt);fx(dt)};
  // before the start: cut every model into body and wheels, and have one of each drawn once
- let pre=[];const prepare=async rest=>{for(const k of['sedan','hatch','suv','van','bus','truck','cng']){const g=RD_.make(k,new T.Color(1,1,1));g.traverse(o=>{o.frustumCulled=false});g.position.set(h.x,h.y-40,h.z);scene.add(g);pre.push(g);await rest()}},unprepare=()=>{for(const g of pre)scene.remove(g);pre=[]};
- return{prepare,unprepare,h,setCar,get kind(){return kind},get V(){return V},FM,F1,things,loose,idle,step,place,reset,cones,clearAt,smoke,pair,walls,gnd,parked,yard,body,adopt,board,tidy,obs:()=>[{x:h.x,z:h.z,vx:h.vx,vz:h.vz,l:h.hl,w:h.hw,self:'hero'},...yard.map(p=>({x:p.x,z:p.z,vx:0,vz:0,l:p.hl,w:p.hw,self:p})),...A.near_().filter(c=>c.b).map(c=>({x:c.x,z:c.z,vx:c.vx,vz:c.vz,l:c.hl,w:c.hw,self:c}))]}}
+ let pre=[];const prepare=async rest=>{for(const k of['sedan','hatch','suv','van','bus','truck','cng']){const g=RD_.make(k,new T.Color(1,1,1));g.traverse(o=>{o.frustumCulled=false});g.position.set(h.x,h.y-40,h.z);scene.add(g);pre.push(g);const d=DR.hang(g,k);if(d)DR.show(d,true);await rest()}const d=DR.hang(SPEC.road.g,'road');DR.show(d,true);d.cutG.traverse(o=>{o.frustumCulled=false})},unprepare=()=>{for(const g of pre)scene.remove(g);pre=[];DR.still(SPEC.road.g);DR.show(DR.hang(SPEC.road.g,'road'),false)};
+ return{DR,DOOR,prepare,unprepare,h,setCar,get kind(){return kind},get V(){return V},FM,F1,things,loose,idle,step,place,reset,cones,clearAt,smoke,pair,walls,gnd,parked,yard,body,adopt,board,tidy,obs:()=>[{x:h.x,z:h.z,vx:h.vx,vz:h.vz,l:h.hl,w:h.hw,self:'hero'},...yard.map(p=>({x:p.x,z:p.z,vx:0,vz:0,l:p.hl,w:p.hw,self:p})),...A.near_().filter(c=>c.b).map(c=>({x:c.x,z:c.z,vx:c.vx,vz:c.vz,l:c.hl,w:c.hw,self:c}))]}}
 
 // --- racing: three rivals who pass the traffic, a countdown, places and times
 export function racing({A,P,lite}){const L=A.road.lines[0],ln=A.TR.find(l=>l.hz&&l.p.length===L.p.length&&Math.abs(l.p[0][0]-L.p[0][0])<1)||A.TR[0],h=P.h,cars=[],col=[['Rafi',[0x4b1f7a,0xf0ede4,0xe0b020,'12','RAFI']],['Nabil',[0xe0a800,0x15171a,0x15171a,'27','NABIL']],['Tuhin',[0xd9dce0,0x1f56b0,0xc22a1e,'8','TUHIN']]];

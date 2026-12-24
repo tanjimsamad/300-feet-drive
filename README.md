@@ -14,7 +14,7 @@ Play: https://tanjimsamad.github.io/300-feet-drive/
 
 E gets out of the car, braking to a stop first if it is moving, and gets into any car standing within reach: sports car, car, SUV, van, bus, truck or CNG. A car left behind stays where it was parked. W A S D walks, Shift runs, Space jumps, the mouse turns the camera, the wheel moves it closer or further and V switches to the first-person view.
 
-`onfoot.js` holds the third-person camera (wall and car avoidance) and the steps for getting in and out. `rides.js` makes the traffic models drivable. `player.js` animates the character: one gait clock follows the ground covered, so the feet stay planted.
+`onfoot.js` holds the third-person camera (wall and car avoidance) and the steps for getting in and out. `rides.js` makes the traffic models drivable and `doors.js` cuts opening doors into them. `player.js` animates the character: step rate and stride length follow measured human gait at each speed, and the legs are solved so that the planted foot does not slide.
 
 ## Graphics
 
