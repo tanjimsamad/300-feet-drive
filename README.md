@@ -8,7 +8,7 @@ Play: https://tanjimsamad.github.io/300-feet-drive/
 - **Race** from Kuril to Kanchan Bridge against three rivals
 - Traffic that changes with the hour, day and night
 
-**Controls:** W A S D or arrow keys to drive, mouse to look, Space for the handbrake, C for the camera, R to go back to the road, E to get in or out, M for the menu. On a phone, use the buttons on the screen.
+**Controls:** W A S D or arrow keys to drive, mouse to look, Space for the handbrake, C for the camera, R to go back to the road, E to get in or out, M for the menu. On a phone the game always shows sideways, even when the phone itself is held to portrait; use the buttons on the screen.
 
 ## On foot
 
